@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">스마트 클럭</string>
+
+    <string name="settings_title">설정</string>
+    <string name="settings_openweather_key">OpenWeather API 키</string>
+    <string name="settings_airkorea_key">에어코리아(공공데이터) API 키</string>
+    <string name="settings_station_mode">측정소 선택</string>
+    <string name="settings_station_auto">현재 위치에서 자동</string>
+    <string name="settings_station_manual">측정소 직접 입력</string>
+    <string name="settings_station_name">측정소명</string>
+    <string name="settings_use_24h">24시간 형식</string>
+    <string name="settings_save">저장</string>
+    <string name="settings_close">닫기</string>
+
+    <string name="label_pm10">미세</string>
+    <string name="label_pm25">초미세</string>
+    <string name="grade_good">좋음</string>
+    <string name="grade_moderate">보통</string>
+    <string name="grade_bad">나쁨</string>
+    <string name="grade_very_bad">매우나쁨</string>
+    <string name="grade_unknown">--</string>
+</resources>
