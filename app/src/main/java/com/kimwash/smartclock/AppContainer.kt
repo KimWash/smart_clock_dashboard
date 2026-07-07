@@ -2,6 +2,7 @@ package com.kimwash.smartclock
 
 import android.content.Context
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
+import com.kimwash.smartclock.data.ble.BluetoothPresenceManager
 import com.kimwash.smartclock.data.remote.AirKoreaApi
 import com.kimwash.smartclock.data.remote.DirigeraClient
 import com.kimwash.smartclock.data.remote.IpGeoApi
@@ -10,6 +11,7 @@ import com.kimwash.smartclock.data.remote.SmartThingsApi
 import com.kimwash.smartclock.data.repository.AirQualityRepository
 import com.kimwash.smartclock.data.repository.IotRepository
 import com.kimwash.smartclock.data.repository.IpLocationRepository
+import com.kimwash.smartclock.data.repository.PresenceRepository
 import com.kimwash.smartclock.data.repository.WeatherRepository
 import com.kimwash.smartclock.data.settings.SettingsRepository
 import com.kimwash.smartclock.data.settings.dataStore
@@ -80,4 +82,7 @@ class AppContainer(context: Context) {
     val airQualityRepository = AirQualityRepository(airKoreaApi)
     val ipLocationRepository = IpLocationRepository(ipGeoApi)
     val iotRepository = IotRepository(DirigeraClient(), smartThingsApi)
+
+    private val bluetoothPresenceManager = BluetoothPresenceManager(context)
+    val presenceRepository = PresenceRepository(bluetoothPresenceManager, iotRepository)
 }

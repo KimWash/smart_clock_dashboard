@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.kimwash.smartclock.AppContainer
 import com.kimwash.smartclock.data.repository.AirQualityRepository
 import com.kimwash.smartclock.data.repository.IpLocationRepository
+import com.kimwash.smartclock.data.repository.PresenceRepository
+import com.kimwash.smartclock.data.repository.PresenceStatus
 import com.kimwash.smartclock.data.repository.WeatherRepository
 import com.kimwash.smartclock.data.settings.AppSettings
 import com.kimwash.smartclock.data.settings.SettingsRepository
@@ -34,6 +36,7 @@ data class ClockUiState(
     val air: AirQuality? = null,
     val settings: AppSettings = AppSettings(),
     val statusMessage: String? = null,
+    val presence: PresenceStatus = PresenceStatus(),
 )
 
 class ClockViewModel(
@@ -41,6 +44,7 @@ class ClockViewModel(
     private val weatherRepository: WeatherRepository,
     private val airQualityRepository: AirQualityRepository,
     private val ipLocationRepository: IpLocationRepository,
+    private val presenceRepository: PresenceRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ClockUiState())
@@ -53,6 +57,7 @@ class ClockViewModel(
         startClock()
         observeSettings()
         startPeriodicRefresh()
+        observePresence()
     }
 
     private fun startClock() = viewModelScope.launch {
@@ -74,6 +79,13 @@ class ClockViewModel(
     private fun observeSettings() = viewModelScope.launch {
         settingsRepository.settings.collect { settings ->
             _state.update { it.copy(settings = settings) }
+        }
+    }
+
+    /** 재실 감지 상태 표시용. 실제 감시(BT 프로빙)는 PresenceMonitorService가 담당한다. */
+    private fun observePresence() = viewModelScope.launch {
+        presenceRepository.status.collect { status ->
+            _state.update { it.copy(presence = status) }
         }
     }
 
@@ -158,6 +170,7 @@ class ClockViewModel(
                         container.weatherRepository,
                         container.airQualityRepository,
                         container.ipLocationRepository,
+                        container.presenceRepository,
                     ) as T
                 }
             }

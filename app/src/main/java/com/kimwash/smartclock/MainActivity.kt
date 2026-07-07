@@ -79,6 +79,9 @@ class MainActivity : ComponentActivity() {
                             onSetDefaultLauncher = { openHomeSettings() },
                             onPairStart = { ip -> container.iotRepository.startPairing(ip) },
                             onPairComplete = { ip -> container.iotRepository.completePairing(ip) },
+                            onListBondedPhones = { container.presenceRepository.bondedPhones() },
+                            onOpenBluetoothSettings = { openBluetoothSettings() },
+                            onLoadIotDevices = { container.iotRepository.devices(state.settings) },
                         )
                         Screen.DRAWER -> AppDrawerScreen(
                             onLaunch = { launchApp(it) },
@@ -117,6 +120,12 @@ class MainActivity : ComponentActivity() {
             startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
         }.onFailure {
             runCatching { startActivity(Intent(Settings.ACTION_SETTINGS)) }
+        }
+    }
+
+    private fun openBluetoothSettings() {
+        runCatching {
+            startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
         }
     }
 }
