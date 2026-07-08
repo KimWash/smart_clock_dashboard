@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -44,6 +45,15 @@ data class AppSettings(
     val dirigeraToken: String = "",
     /** SmartThings PAT. */
     val smartThingsToken: String = DEFAULT_SMARTTHINGS_TOKEN,
+    /** 재실 감지 활성 여부. */
+    val presenceEnabled: Boolean = false,
+    /** 감지 대상 아이폰의 본딩된 Bluetooth Classic 주소. */
+    val pairedPhoneAddress: String = "",
+    val pairedPhoneName: String = "",
+    /** 외출/재실 전환 시 IoT 기기 자동 제어 활성 여부. */
+    val presenceAutomationEnabled: Boolean = false,
+    /** 외출 시 끄고(재실 복귀 시 켜는) 대상 IoT 기기 id 목록. */
+    val presenceAwayDeviceIds: Set<String> = emptySet(),
 ) {
     val hasDirigera: Boolean get() = dirigeraIp.isNotBlank() && dirigeraToken.isNotBlank()
     val hasSmartThings: Boolean get() = smartThingsToken.isNotBlank()
@@ -67,6 +77,11 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val DIRIGERA_IP = stringPreferencesKey("dirigera_ip")
         val DIRIGERA_TOKEN = stringPreferencesKey("dirigera_token")
         val SMARTTHINGS_TOKEN = stringPreferencesKey("smartthings_token")
+        val PRESENCE_ENABLED = booleanPreferencesKey("presence_enabled")
+        val PAIRED_PHONE_ADDRESS = stringPreferencesKey("paired_phone_address")
+        val PAIRED_PHONE_NAME = stringPreferencesKey("paired_phone_name")
+        val PRESENCE_AUTOMATION_ENABLED = booleanPreferencesKey("presence_automation_enabled")
+        val PRESENCE_AWAY_DEVICE_IDS = stringSetPreferencesKey("presence_away_device_ids")
     }
 
     val settings: Flow<AppSettings> = dataStore.data.map { p ->
@@ -83,6 +98,11 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             dirigeraIp = p[Keys.DIRIGERA_IP] ?: DEFAULT_DIRIGERA_IP,
             dirigeraToken = p[Keys.DIRIGERA_TOKEN].orEmpty(),
             smartThingsToken = p[Keys.SMARTTHINGS_TOKEN] ?: DEFAULT_SMARTTHINGS_TOKEN,
+            presenceEnabled = p[Keys.PRESENCE_ENABLED] ?: false,
+            pairedPhoneAddress = p[Keys.PAIRED_PHONE_ADDRESS].orEmpty(),
+            pairedPhoneName = p[Keys.PAIRED_PHONE_NAME].orEmpty(),
+            presenceAutomationEnabled = p[Keys.PRESENCE_AUTOMATION_ENABLED] ?: false,
+            presenceAwayDeviceIds = p[Keys.PRESENCE_AWAY_DEVICE_IDS].orEmpty(),
         )
     }
 
@@ -99,6 +119,11 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             p[Keys.DIRIGERA_IP] = settings.dirigeraIp.trim()
             p[Keys.DIRIGERA_TOKEN] = settings.dirigeraToken.trim()
             p[Keys.SMARTTHINGS_TOKEN] = settings.smartThingsToken.trim()
+            p[Keys.PRESENCE_ENABLED] = settings.presenceEnabled
+            p[Keys.PAIRED_PHONE_ADDRESS] = settings.pairedPhoneAddress.trim()
+            p[Keys.PAIRED_PHONE_NAME] = settings.pairedPhoneName.trim()
+            p[Keys.PRESENCE_AUTOMATION_ENABLED] = settings.presenceAutomationEnabled
+            p[Keys.PRESENCE_AWAY_DEVICE_IDS] = settings.presenceAwayDeviceIds
         }
     }
 }

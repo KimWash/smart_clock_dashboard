@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -26,8 +27,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import com.kimwash.smartclock.data.repository.PresenceStatus
 import com.kimwash.smartclock.domain.AirGrade
 import com.kimwash.smartclock.domain.AirQuality
+import com.kimwash.smartclock.domain.PresenceState
 import com.kimwash.smartclock.ui.theme.Poppins
 import com.kimwash.smartclock.ui.theme.color
 
@@ -92,15 +95,17 @@ fun ClockScreen(
             }
         }
 
-        // 좌상단: 미세먼지 요약 칩
-        state.air?.let { air ->
-            AirQualityChip(
-                air = air,
-                colors = colors,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(start = 16.dp, top = 12.dp),
-            )
+        // 좌상단: 미세먼지 요약 칩 + 재실 감지 상태
+        Column(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(start = 16.dp, top = 12.dp),
+        ) {
+            state.air?.let { air -> AirQualityChip(air = air, colors = colors) }
+            if (state.settings.presenceEnabled && state.presence.state != PresenceState.UNKNOWN) {
+                if (state.air != null) Spacer(Modifier.height(6.dp))
+                PresenceChip(presence = state.presence, colors = colors)
+            }
         }
 
         // 우상단: 설정 진입
@@ -180,6 +185,31 @@ private fun AirQualityChip(air: AirQuality, colors: ClockColors, modifier: Modif
         Spacer(Modifier.width(7.dp))
         Text(
             text = grade.label(),
+            color = colors.subtle,
+            fontFamily = Poppins,
+            fontSize = 17.sp,
+            fontWeight = FontWeight.Medium,
+        )
+    }
+}
+
+@Composable
+private fun PresenceChip(presence: PresenceStatus, colors: ClockColors, modifier: Modifier = Modifier) {
+    val (dotColor, label) = when (presence.state) {
+        PresenceState.HOME -> Color(0xFF4CAF50) to "재실"
+        PresenceState.AWAY -> Color(0xFFE53935) to "외출"
+        PresenceState.UNKNOWN -> Color(0xFF9E9E9E) to "감지중"
+    }
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier
+                .size(12.dp)
+                .clip(CircleShape)
+                .background(dotColor),
+        )
+        Spacer(Modifier.width(7.dp))
+        Text(
+            text = label,
             color = colors.subtle,
             fontFamily = Poppins,
             fontSize = 17.sp,

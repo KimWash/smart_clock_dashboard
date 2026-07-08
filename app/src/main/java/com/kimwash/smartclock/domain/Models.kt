@@ -47,6 +47,12 @@ data class Weather(
 /** 위경도 좌표. */
 data class GeoPoint(val latitude: Double, val longitude: Double)
 
+/** 재실 감지 상태 (아이폰 Bluetooth Classic 도달성 기반). */
+enum class PresenceState { HOME, AWAY, UNKNOWN }
+
+/** 페어링(본딩)된 휴대폰 후보. */
+data class PairedPhone(val address: String, val name: String)
+
 /** IoT 기기 종류 (공통 UI용). */
 enum class IotDeviceType { LIGHT, OUTLET, BLINDS, SENSOR, OTHER }
 
